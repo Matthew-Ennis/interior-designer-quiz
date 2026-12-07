@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interior Designer Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, made for a Year 4 class
+   IDEA: a cherry blossom card game, matching her slides
+   PICTURE: the question card itself, with falling petals
+   COLOUR and TYPE: blossom pink ground, deep berry ink, three bright answer colours; Comic Neue
+   LAYOUT: one centred card, big tap targets, stacked for a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fce4ec,#3a1428);--card:light-dark(#fff,#4d1d36);--ink:light-dark(#8e245a,#ffe4ef);--soft:light-dark(#f48fb1,#f8bbd0);--ok:#2e9e5b;--no:#e67e22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Neue","Comic Sans MS",cursive;overflow-x:clip;display:flex;align-items:center;justify-content:center;padding:16px}
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petal{position:absolute;top:-30px;width:16px;height:12px;background:#f8bbd0;border-radius:12px 0 12px 0;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(60px,110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+.card{position:relative;z-index:1;width:min(560px,100%);background:var(--card);border:4px solid var(--soft);border-radius:28px;padding:28px 22px;box-shadow:0 12px 30px rgba(142,36,90,.18);text-align:center}
+.flower{width:64px;height:64px;margin:0 auto 6px;display:block}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:4px 0 10px;text-wrap:balance}
+h2{font-size:clamp(24px,6.5vw,30px);line-height:1.15;margin:6px 0 18px;text-wrap:balance}
+p{margin:0 0 18px}
+.sub{color:var(--soft);font-weight:700}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--soft);opacity:.35}
+.dot.done{opacity:1}.dot.now{opacity:1;transform:scale(1.35);background:var(--ink)}
+.opts{display:grid;gap:12px}
+button{font:inherit;font-weight:700;font-size:20px;color:#fff;border:3px solid #fff;border-radius:18px;min-height:60px;padding:12px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .1s}
+button:active{transform:translateY(3px)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.a0{background:#d81b60}.a1{background:#7b4fa6}.a2{background:#00897b}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left}
+.opts b{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
+button.wrong{opacity:.4;animation:shake .4s}
+button.right{background:var(--ok)}
+button:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{min-height:0;margin-top:16px;border-radius:18px;padding:0 16px;font-size:19px}
+.fb.ok{background:light-dark(#e8f5e9,#1f4d33);padding:14px 16px}
+.fb.no{background:light-dark(#fff3e0,#5a3510);padding:14px 16px}
+.fb strong{display:block;font-size:26px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--no)}
+.go{background:var(--ok);margin-top:16px;width:100%}
+.start{background:#d81b60;width:100%;font-size:24px}
+.stars{font-size:46px;letter-spacing:6px;color:#f9a825;margin:6px 0 10px}
+.big{font-size:clamp(40px,12vw,60px);font-weight:700;line-height:1}
+.splash .flower{width:96px;height:96px;animation:bloom 1.2s cubic-bezier(.3,1.6,.5,1) both,spin 14s linear 1.2s infinite}
+@keyframes bloom{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.splash h1 span{display:inline-block;animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.4)}to{opacity:1;transform:none}}
+.fade{animation:fadeup .7s ease-out both}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.splash .start{animation:fadeup .7s ease-out 2.1s both,pulse 1.6s ease-in-out 3s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.by{margin:22px 0 0;font-size:20px;font-weight:700;color:var(--ink)}
+.by small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.splash *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="petals" id="petals"></div>
+<main class="card" id="app">
+  <h1>Interior Designer Quiz</h1>
+  <p class="sub">Loading…</p>
+</main>
+<script>
+{
+const Q=[
+ ["What does an interior designer design?",["Gardens and parks","The inside of buildings","Cars and trucks"],1,"Interior designers make the inside of homes, shops and offices look beautiful, comfortable and useful."],
+ ["Which skill means choosing colours that look good together?",["Colour matching","Measuring","Listening"],0,"Colour matching helps a room feel calm, cosy or bright and fun."],
+ ["Why does an interior designer need to measure?",["To count the windows","To check the weather","To make sure furniture fits"],2,"A couch that is too big will not fit through the door!"],
+ ["Why is listening an important skill?",["To understand what customers want","To hear music while working","To learn new songs"],0,"The room is for the customer, so the designer listens to what they like."],
+ ["Which places use interior design?",["Only houses","Only shops","Stores, offices and houses"],2,"Any design inside a building is interior design, even desks and chairs!"],
+ ["When we designed our room with Harper, what did we think about?",["Colours, furniture and decorations","Football and netball","Clouds and rain"],0,"We got to be creative and pretend we were real interior designers!"]
+];
+const app=document.getElementById('app');
+const flower=`<svg class="flower" viewBox="0 0 64 64" aria-hidden="true">${[0,72,144,216,288].map(a=>`<ellipse cx="32" cy="16" rx="11" ry="14" fill="#f8bbd0" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="8" fill="#d81b60"/></svg>`;
+let i=0,score=0,firstTry=true;
+
+function start(){
+  const title='Interior Designer Quiz';
+  let d=0;
+  const letters=title.split(' ').map(w=>`<span style="white-space:nowrap;display:inline-block;animation:none">${[...w].map(c=>`<span style="animation-delay:${(0.9+(d++)*0.05).toFixed(2)}s">${c}</span>`).join('')}</span>`).join(' ');
+  app.className='card splash';
+  app.innerHTML=`${flower}<h1 aria-label="${title}">${letters}</h1>
+  <p class="sub fade" style="animation-delay:1.8s">How much do you know about designing rooms?</p>
+  <p class="fade" style="animation-delay:2s">${Q.length} questions. Tap the answer you think is right!</p>
+  <button class="start" id="go">Start!</button>
+  <p class="by fade" style="animation-delay:2.5s"><small>Made by</small>Harper and Tiffany</p>`;
+  document.getElementById('go').onclick=()=>{i=0;score=0;ask()};
+}
+
+function ask(){
+  firstTry=true;
+  app.className='card';
+  const [q,opts]=Q[i];
+  app.innerHTML=`<div class="dots">${Q.map((_,k)=>`<span class="dot ${k<i?'done':k===i?'now':''}"></span>`).join('')}</div>
+  <p class="sub" style="margin:0">Question ${i+1} of ${Q.length}</p><h2>${q}</h2>
+  <div class="opts">${opts.map((o,k)=>`<button class="a${k}" data-k="${k}"><b>${'ABC'[k]}</b><span>${o}</span></button>`).join('')}</div>
+  <div class="fb" id="fb" aria-live="polite"></div>`;
+  app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(b));
+  app.scrollIntoView({block:'start'});
+}
+
+function pick(b){
+  const k=+b.dataset.k, ans=Q[i][2], fb=document.getElementById('fb');
+  if(k===ans){
+    if(firstTry)score++;
+    app.querySelectorAll('.opts button').forEach(x=>x.disabled=true);
+    b.classList.add('right');
+    const last=i===Q.length-1;
+    fb.className='fb ok';
+    fb.innerHTML=`<strong>Correct! Well done!</strong>${Q[i][3]}<button class="go" id="nx">${last?'See my result':'Next question'}</button>`;
+    document.getElementById('nx').onclick=()=>{last?finish():(i++,ask())};
+  }else{
+    firstTry=false;
+    b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');b.disabled=true;
+    fb.className='fb no';
+    fb.innerHTML=`<strong>Oops, not quite!</strong>Have a think and try again. You can do it!`;
+  }
+}
+
+function finish(){
+  const n=Q.length, stars=score===n?3:score>=n-2?2:1;
+  app.className='card';
+  const msg=score===n?"Perfect score! You are a real interior designer!":score>=n-2?"Great job! You know lots about interior design!":"Good try! Play again to become an expert!";
+  app.innerHTML=`${flower}<h1>You finished the quiz!</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <div class="big">${score} / ${n}</div><p class="sub">right on the first try</p><p>${msg}</p><button class="start" id="again">Play again</button>`;
+  document.getElementById('again').onclick=start;
+}
+
+const pt=document.getElementById('petals');
+for(let k=0;k<14;k++){const s=document.createElement('span');s.className='petal';s.style.left=Math.random()*100+'%';s.style.animationDuration=(7+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*12)+'s';pt.appendChild(s)}
+start();
+}
+</script>
+</body>
+</html>
